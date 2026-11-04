@@ -1,21 +1,24 @@
 import type { Metadata } from 'next';
-import { Playfair_Display, Schibsted_Grotesk } from 'next/font/google';
+import { DM_Serif_Display, DM_Sans } from 'next/font/google';
 import './globals.css';
 import { CartProvider } from '@/components/CartContext';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import CartDrawer from '@/components/CartDrawer';
 
-const playfair = Playfair_Display({
+// DM Serif Display: weight 400 only as specified
+const dmSerif = DM_Serif_Display({
   subsets: ['latin'],
-  weight: ['400', '600', '700', '800', '900'],
+  weight: '400',
+  style: ['normal', 'italic'],
   variable: '--font-display',
   display: 'swap',
 });
 
-const schibsted = Schibsted_Grotesk({
+// DM Sans: provisional body typeface
+const dmSans = DM_Sans({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-body',
   display: 'swap',
 });
@@ -31,7 +34,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${playfair.variable} ${schibsted.variable}`}>
+    <html lang="en" className={`${dmSerif.variable} ${dmSans.variable}`}>
       <body className="bg-paper text-ink min-h-[100dvh] flex flex-col font-body">
         <CartProvider>
           <Header />

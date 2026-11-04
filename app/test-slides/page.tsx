@@ -1,15 +1,51 @@
 import React from 'react';
+import { notFound } from 'next/navigation';
 import HeroSlideshow from '@/components/HeroSlideshow';
 import { HeroSlide } from '@/types';
+
+export const dynamic = 'force-dynamic';
 
 export default async function TestSlidesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ count?: string; interval?: string }>;
+  searchParams: Promise<{ count?: string; interval?: string; platforms?: string }>;
 }) {
+  // Exclude test harnesses from production builds (accessible only when PLAYWRIGHT=1)
+  if (process.env.NODE_ENV === 'production' && !process.env.PLAYWRIGHT) {
+    notFound();
+  }
+
   const params = await searchParams;
-  const count = params.count ? parseInt(params.count, 10) : 2;
+  const count = params.count !== undefined ? parseInt(params.count, 10) : 2;
   const interval = params.interval ? parseInt(params.interval, 10) : 10000;
+  const showPlatforms = params.platforms !== 'none';
+
+  const mockPlatforms = [
+    {
+      id: 'plat-1',
+      label: 'Instagram',
+      url: 'https://instagram.com/akiracozer',
+      iconKey: 'instagram',
+      sortOrder: 1,
+      visible: true,
+    },
+    {
+      id: 'plat-2',
+      label: 'TikTok',
+      url: 'https://tiktok.com/@akiracozer',
+      iconKey: 'tiktok',
+      sortOrder: 2,
+      visible: true,
+    },
+    {
+      id: 'plat-3',
+      label: 'YouTube',
+      url: 'https://youtube.com/@akiracozer',
+      iconKey: 'youtube',
+      sortOrder: 3,
+      visible: true,
+    },
+  ];
 
   const mockSlides: HeroSlide[] = [
     {
@@ -44,7 +80,11 @@ export default async function TestSlidesPage({
 
   return (
     <div className="landing-stack min-h-[100dvh] bg-paper">
-      <HeroSlideshow slides={slidesToRender} heroIntervalMs={interval} />
+      <HeroSlideshow
+        slides={slidesToRender}
+        heroIntervalMs={interval}
+        platformLinks={showPlatforms ? mockPlatforms : []}
+      />
     </div>
   );
 }

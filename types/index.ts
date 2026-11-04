@@ -1,7 +1,7 @@
 export type HeroSlide = {
   id: string;
   sortOrder: number;
-  status: 'DRAFT' | 'PUBLISHED';
+  status: string;
   mode: 'cutout' | 'fullImage';
   subjectImageUrl?: string | null;
   fullImageUrl?: string | null;
@@ -9,6 +9,10 @@ export type HeroSlide = {
   bgFrom: string;
   bgTo: string;
   accent: string;
+  glowColor?: string | null;
+  glowX?: number;
+  glowY?: number;
+  glowStrength?: number;
   headlineOverride?: string | null;
   taglineOverride?: string | null;
   primaryCta?: string | null;
@@ -84,4 +88,36 @@ export type CartItem = {
   priceInCents: number;
   format: string;
   type: 'digital' | 'physical';
+};
+
+export type PlatformLink = {
+  id: string;
+  label: string;
+  url: string;
+  iconKey: string;
+  sortOrder: number;
+  visible: boolean;
+};
+
+export type ContentBlock = {
+  key: string;
+  title?: string | null;
+  body?: string | null;
+  published: boolean;
+};
+
+export type SiteSetting = {
+  key: string;
+  value: string;
+};
+
+export type Media = {
+  id: string;
+  filename: string;
+  url: string;
+  mimeType: string;
+  size: number;
+  width?: number | null;
+  height?: number | null;
+  alt?: string | null;
 };

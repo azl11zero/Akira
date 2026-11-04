@@ -2,37 +2,49 @@
 
 import React, { useState } from 'react';
 import { CalcMaterial, CalcScale } from '@/types';
-import { DEFAULT_CALC_MATERIALS, DEFAULT_CALC_SCALES } from '@/lib/data';
 import { useCart } from './CartContext';
 
 interface CalibratorProps {
   materials?: CalcMaterial[];
   scales?: CalcScale[];
+  baseHeightCm?: number;
+  sheetWeightKg?: number;
+  baseDensityRef?: number;
+  hoursPerSheet?: number;
 }
 
 export default function Calibrator({
-  materials = DEFAULT_CALC_MATERIALS,
-  scales = DEFAULT_CALC_SCALES,
+  materials = [],
+  scales = [],
+  baseHeightCm = 175,
+  sheetWeightKg = 0.38,
+  baseDensityRef = 75,
+  hoursPerSheet = 7.5,
 }: CalibratorProps) {
   const { addItem } = useCart();
 
   const [blueprint, setBlueprint] = useState('kabuto');
   const [height, setHeight] = useState(180);
-  const [materialId, setMaterialId] = useState(materials[0]?.id || 'eva75');
-  const [scaleId, setScaleId] = useState(scales[0]?.id || '100');
+  const [materialId, setMaterialId] = useState(materials[0]?.id || '');
+  const [scaleId, setScaleId] = useState(scales[0]?.id || '');
+
+  // Hide the tool completely when no materials exist
+  if (!materials || materials.length === 0) {
+    return null;
+  }
 
   // Base sheets by blueprint
   const baseSheets = blueprint === 'kabuto' ? 2.4 : blueprint === 'gauntlets' ? 1.2 : 3.0;
 
-  // Selected material
+  // Selected material & scale
   const selectedMat = materials.find(m => m.id === materialId) || materials[0];
   const selectedScale = scales.find(s => s.id === scaleId) || scales[0];
 
-  // Verified physics formulas
-  const scaleRatio = (height / 175) * (selectedScale ? selectedScale.ratio : 1.0);
+  // Exact physics formulas matching database constants
+  const scaleRatio = (height / baseHeightCm) * (selectedScale ? selectedScale.ratio : 1.0);
   const estimatedSheets = Math.max(0.5, baseSheets * Math.pow(scaleRatio, 2) * (selectedMat?.densityFactor || 1.0));
-  const estimatedWeightKg = estimatedSheets * 0.38 * ((selectedMat?.densityKg || 75) / 75);
-  const estimatedHours = Math.round(estimatedSheets * 7.5 * (selectedMat?.timeFactor || 1.0));
+  const estimatedWeightKg = estimatedSheets * sheetWeightKg * ((selectedMat?.densityKg || baseDensityRef) / baseDensityRef);
+  const estimatedHours = Math.round(estimatedSheets * hoursPerSheet * (selectedMat?.timeFactor || 1.0));
 
   const handleAddToCart = () => {
     addItem({
@@ -49,11 +61,11 @@ export default function Calibrator({
       <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
         
         <div className="max-w-2xl mb-12">
-          <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-ink tracking-tight mb-4">
+          <h2 className="font-display text-3xl sm:text-4xl text-ink tracking-tight mb-4">
             Scale &amp; Material Calibrator
           </h2>
           <p className="text-ink-secondary text-base lg:text-lg">
-            Calculate estimated EVA foam sheet counts, finished armor weights, and bench hours tailored to your body dimensions before cutting.
+            Calculate rough estimate EVA foam sheet counts, finished armor weights, and bench hours tailored to your body dimensions before cutting.
           </p>
         </div>
 
@@ -61,7 +73,7 @@ export default function Calibrator({
           
           {/* Controls */}
           <div className="bg-paper p-8 border-2 border-border-subtle">
-            <h3 className="font-display font-bold text-xl mb-6">Parameters</h3>
+            <h3 className="font-display text-xl mb-6">Parameters</h3>
 
             <div className="mb-6">
               <label htmlFor="calib-blueprint" className="block text-base font-semibold mb-2">Armor Blueprint Set</label>
@@ -102,7 +114,7 @@ export default function Calibrator({
               >
                 {materials.map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.name}
+                    {m.name} ({m.densityKg} kg/m&sup3;)
                   </option>
                 ))}
               </select>
@@ -118,7 +130,7 @@ export default function Calibrator({
               >
                 {scales.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.label}
+                    {s.label} ({s.ratio}x)
                   </option>
                 ))}
               </select>
@@ -127,38 +139,38 @@ export default function Calibrator({
 
           {/* Results Readout */}
           <div className="bg-paper p-8 border-2 border-border-subtle">
-            <h3 className="font-display font-bold text-xl mb-6">Engineering Estimates</h3>
+            <h3 className="font-display text-xl mb-6">Rough Estimate</h3>
 
             <div className="bg-paper-card p-6 mb-6">
-              <div className="font-display font-extrabold text-4xl text-ink leading-tight">
+              <div className="font-display text-4xl text-ink leading-tight">
                 {estimatedSheets.toFixed(1)} Sheets
               </div>
               <p className="text-sm font-medium text-ink-secondary mt-1">
-                Estimated Standard Sheets (100cm &times; 100cm)
+                Rough Estimate: Standard Sheets (100cm &times; 100cm)
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-4 mb-6">
               <div className="bg-paper-card p-6">
-                <div className="font-display font-extrabold text-2xl text-ink">
+                <div className="font-display text-2xl text-ink">
                   {estimatedWeightKg.toFixed(2)} kg
                 </div>
                 <p className="text-sm font-medium text-ink-secondary mt-1">
-                  Estimated Finished Weight
+                  Rough Estimated Weight
                 </p>
               </div>
               <div className="bg-paper-card p-6">
-                <div className="font-display font-extrabold text-2xl text-ink">
+                <div className="font-display text-2xl text-ink">
                   {estimatedHours} Hours
                 </div>
                 <p className="text-sm font-medium text-ink-secondary mt-1">
-                  Estimated Assembly Time
+                  Rough Estimated Time
                 </p>
               </div>
             </div>
 
             <p className="text-sm text-ink-secondary mb-6 leading-relaxed">
-              <em>Engineering estimate only: Formula: Estimated Sheets = (Height Ratio)&sup2; &times; Base Area &times; Material Coefficient. Actual foam yield depends on pattern nesting.</em>
+              <em>Rough estimate only: Formula: Estimated Sheets = Base Sheets &times; (Wearer Height / {baseHeightCm}cm &times; Scale Ratio)&sup2; &times; Material Density Factor. Finished Weight = Sheets &times; {sheetWeightKg}kg &times; (Material Density / {baseDensityRef}). Hours = Sheets &times; {hoursPerSheet}h &times; Time Multiplier. Actual yields depend on cutting layout.</em>
             </p>
 
             <button

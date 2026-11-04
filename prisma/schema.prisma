@@ -52,6 +52,10 @@ model HeroSlide {
   bgFrom         String    @default("#0a1a4a")
   bgTo           String    @default("#120a35")
   accent         String    @default("#0a1b8c")
+  glowColor      String?   @default("rgba(0, 180, 180, 0.22)")
+  glowX          Float     @default(68.0)
+  glowY          Float     @default(45.0)
+  glowStrength   Float     @default(0.22)
   headlineOverride String?
   taglineOverride  String?
   primaryCta     String?
@@ -181,6 +185,32 @@ model PlatformLink {
   id        String   @id @default(cuid())
   label     String
   url       String
+  iconKey   String   @default("globe")
   sortOrder Int      @default(0)
+  visible   Boolean  @default(true)
   active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Media {
+  id         String   @id @default(cuid())
+  filename   String
+  url        String
+  mimeType   String
+  size       Int
+  width      Int?
+  height     Int?
+  alt        String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model ContentBlock {
+  key       String   @id // e.g. "about", "terms", "privacy", "refunds", "license"
+  title     String?
+  body      String?
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

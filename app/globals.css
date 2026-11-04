@@ -61,6 +61,18 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Typography: DM Serif Display strictly weight 400 with no faux bold synthesis */
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 400 !important;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-body {
+  font-family: var(--font-body), system-ui, -apple-system, sans-serif;
+}
+
 /* Stacking context: Header (z1/z3) & Hero (z0/z2/z3) */
 .landing-stack {
   position: relative;
@@ -93,16 +105,6 @@ body {
   overflow: visible;
   transition: background 600ms var(--ease-out);
   z-index: 0;
-}
-
-/* Slide 1 Glow (Navy to Near-black with Teal Glow) */
-.hero-glow-slide1 {
-  background: radial-gradient(circle at 68% 45%, rgba(0, 180, 180, 0.22) 0%, rgba(10, 26, 74, 0) 65%), linear-gradient(135deg, #0a1a4a 0%, #060515 100%); /* taste-skill-ignore */
-}
-
-/* Slide 2 Glow (Black to Deep Red with Crimson Glow) */
-.hero-glow-slide2 {
-  background: radial-gradient(circle at 70% 50%, rgba(180, 20, 20, 0.28) 0%, rgba(30, 5, 5, 0) 60%), linear-gradient(135deg, #240404 0%, #080202 100%); /* taste-skill-ignore */
 }
 
 /* Default Plain Brand-Ground when Zero Slides */

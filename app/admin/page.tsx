@@ -1,7 +1,13 @@
 import React from 'react';
+import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 
 export default async function AdminPage() {
+  // In production, until auth exists in Phase 3, return 404
+  if (process.env.NODE_ENV === 'production') {
+    notFound();
+  }
+
   let slidesCount = 0;
   let productsCount = 0;
   let ordersCount = 0;
@@ -19,7 +25,7 @@ export default async function AdminPage() {
         <div className="flex items-center justify-between pb-8 border-b-2 border-white/10 mb-12">
           <div>
             <span className="text-sm font-semibold text-brand-red">Administration Console</span>
-            <h1 className="font-display font-black text-3xl lg:text-4xl text-white mt-1">
+            <h1 className="font-display text-3xl lg:text-4xl text-white mt-1">
               Atelier Management Dashboard
             </h1>
           </div>
@@ -31,15 +37,15 @@ export default async function AdminPage() {
         {/* Real KPI Cards computed from database */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-12">
           <div className="bg-[#1f1f1f] p-6 border-2 border-white/10">
-            <div className="font-display font-black text-3xl">{slidesCount}</div>
+            <div className="font-display text-3xl">{slidesCount}</div>
             <p className="text-sm font-semibold text-white/70 mt-1">Published Hero Slides</p>
           </div>
           <div className="bg-[#1f1f1f] p-6 border-2 border-white/10">
-            <div className="font-display font-black text-3xl">{productsCount}</div>
+            <div className="font-display text-3xl">{productsCount}</div>
             <p className="text-sm font-semibold text-white/70 mt-1">Catalog Products</p>
           </div>
           <div className="bg-[#1f1f1f] p-6 border-2 border-white/10">
-            <div className="font-display font-black text-3xl">{ordersCount}</div>
+            <div className="font-display text-3xl">{ordersCount}</div>
             <p className="text-sm font-semibold text-white/70 mt-1">Completed Orders</p>
           </div>
         </div>
@@ -48,7 +54,7 @@ export default async function AdminPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           
           <div className="bg-[#1f1f1f] p-8 border-2 border-white/10">
-            <h2 className="font-display font-bold text-2xl mb-4">Hero Slides Manager</h2>
+            <h2 className="font-display text-2xl mb-4">Hero Slides Manager</h2>
             <p className="text-sm text-white/70 mb-6">
               Upload cosplayer cutouts, adjust gradient backgrounds and accent colors, and configure display intervals.
             </p>
@@ -61,7 +67,7 @@ export default async function AdminPage() {
           </div>
 
           <div className="bg-[#1f1f1f] p-8 border-2 border-white/10">
-            <h2 className="font-display font-bold text-2xl mb-4">Featured Parallelogram Tiles</h2>
+            <h2 className="font-display text-2xl mb-4">Featured Parallelogram Tiles</h2>
             <p className="text-sm text-white/70 mb-6">
               Manage labels, target navigation links, and visibility for the 4 homepage parallelogram cards.
             </p>

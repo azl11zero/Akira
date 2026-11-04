@@ -5,9 +5,8 @@ This document tracks all open design, architectural, and business questions as m
 ---
 
 ### Question 1: What does the PLATFORMS button open?
-- **Question:** Does the `PLATFORMS` button open social links, a link-in-bio drawer/modal, or the shop on other marketplaces (Etsy, Gumroad, Patreon)?
-- **Current Working Assumption / Recommendation:** Opens a branded modal/drawer displaying Akira Cozer's verified platform channels (Instagram, YouTube, TikTok, Patreon, Discord, Twitch, and Etsy store backup). All platform links and icons are completely editable via the admin CMS (`PlatformLink` data model).
-- **Status:** Documented with working interactive modal; awaiting user confirmation.
+- **Decision:** The `PLATFORMS` button opens an accessible dialog of social links from the `PlatformLink` table (`label`, `url`, `iconKey`, `sortOrder`, `visible`). All URLs must validate with `https://`, open in a new tab with `rel="noopener noreferrer"`, render using a bundled SVG icon set, and the `PLATFORMS` button is automatically hidden when there are zero visible links in the database. The hardcoded platform list is removed.
+- **Status:** **RESOLVED** (Implemented in Phase 2c).
 
 ---
 
@@ -26,9 +25,8 @@ This document tracks all open design, architectural, and business questions as m
 ---
 
 ### Question 4: What typeface does the design use for the serif headings and nav?
-- **Question:** What is the exact typeface used for the serif logo, hero title, navigation labels, and section headings?
-- **Current Working Assumption / Recommendation:** High-contrast editorial display serif: loaded `DM Serif Display` and `Playfair Display` with high-contrast glyph specimen matching, paired with `Schibsted Grotesk` / `Inter` for clean technical specs and tabular figures.
-- **Status:** Implemented with fallback chain (`"Playfair Display", "DM Serif Display", "Didot", "Cinzel", Georgia, serif`).
+- **Decision:** The display typeface is **DM Serif Display**, strictly weight **400 only** (plus italic if used). Loaded via `next/font/google` with `font-synthesis: none` enforced, and never styled with bold. `Playfair Display` and `Schibsted Grotesk` were provisional explorations and are now completely removed. **DM Sans** is adopted as a *provisional body font* (pending final designer signoff on body copy).
+- **Status:** **RESOLVED** (Implemented in Phase 2c).
 
 ---
 
