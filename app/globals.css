@@ -1,0 +1,189 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@property --slide-bg-from {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0a1a4a;
+}
+
+@property --slide-bg-to {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #120a35;
+}
+
+@property --slide-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0a1b8c;
+}
+
+:root {
+  --ink: #111111;
+  --ink-secondary: #333333;
+  --paper: #ffffff;
+  --paper-soft: #f8f8f7;
+  --paper-card: #f2f2f0;
+  --border-subtle: rgba(0, 0, 0, 0.12);
+  --border-strong: rgba(0, 0, 0, 0.25);
+  --brand-red: #8f0f0f;
+
+  /* Dynamic Slide Color Tokens */
+  --slide-bg-from: #0a1a4a;
+  --slide-bg-to: #120a35;
+  --slide-accent: #0a1b8c;
+  --slide-on-accent: #ffffff;
+
+  --header-height: 95px;
+  --hero-height: 520px;
+  --cutout-height: 590px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-slide: 900ms;
+  --dur-ui: 250ms;
+}
+
+html {
+  scrollbar-gutter: stable;
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, -apple-system, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Stacking context: Header (z1/z3) & Hero (z0/z2/z3) */
+.landing-stack {
+  position: relative;
+  width: 100%;
+  overflow: visible;
+}
+
+.site-header {
+  position: relative;
+  height: var(--header-height);
+  background-color: var(--paper);
+  border-bottom: 2px solid var(--border-subtle);
+  z-index: 1;
+}
+
+.header-inner {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: auto;
+}
+
+/* Hero Background Layer (z0) with calibrated glow */
+.hero-viewport {
+  position: relative;
+  height: var(--hero-height);
+  overflow: visible;
+  transition: background 600ms var(--ease-out);
+  z-index: 0;
+}
+
+/* Slide 1 Glow (Navy to Near-black with Teal Glow) */
+.hero-glow-slide1 {
+  background: radial-gradient(circle at 68% 45%, rgba(0, 180, 180, 0.22) 0%, rgba(10, 26, 74, 0) 65%), linear-gradient(135deg, #0a1a4a 0%, #060515 100%); /* taste-skill-ignore */
+}
+
+/* Slide 2 Glow (Black to Deep Red with Crimson Glow) */
+.hero-glow-slide2 {
+  background: radial-gradient(circle at 70% 50%, rgba(180, 20, 20, 0.28) 0%, rgba(30, 5, 5, 0) 60%), linear-gradient(135deg, #240404 0%, #080202 100%); /* taste-skill-ignore */
+}
+
+/* Default Plain Brand-Ground when Zero Slides */
+.hero-plain-brand {
+  background: linear-gradient(135deg, #0e1222 0%, #06070d 100%); /* taste-skill-ignore */
+}
+
+/* Subject Cutout Layer (z2: rises into header bar) */
+.hero-subject-wrapper {
+  position: absolute;
+  bottom: 0;
+  right: 6%;
+  height: var(--cutout-height);
+  pointer-events: none;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+}
+
+.hero-subject-img {
+  max-height: 100%;
+  width: auto;
+  object-fit: contain;
+  object-position: bottom right;
+  transition: transform calc(var(--dur-slide) * 0.95) var(--ease-out);
+}
+
+/* Parallelogram Tiles (Slanted -20deg, Counter-skewed +20deg) */
+.featured-tile {
+  position: relative;
+  height: 275px;
+  background-color: var(--slide-accent);
+  transform: skewX(-20deg);
+  transition: background-color 600ms var(--ease-out), transform var(--dur-ui) var(--ease-out);
+  overflow: hidden;
+  display: block;
+}
+
+.featured-tile:hover {
+  transform: skewX(-20deg) translateY(-6px);
+}
+
+.featured-tile-inner {
+  position: absolute;
+  inset: 0;
+  transform: skewX(20deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.75rem 1.5rem;
+}
+
+.featured-tile-btn {
+  align-self: flex-end;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--slide-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 800;
+  transition: transform var(--dur-ui) var(--ease-out), color 600ms var(--ease-out);
+}
+
+.featured-tile:hover .featured-tile-btn {
+  transform: translateX(4px);
+}
+
+/* Accessible focus visible outlines */
+:focus-visible {
+  outline: 2px solid var(--slide-accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

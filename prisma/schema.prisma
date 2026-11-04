@@ -1,0 +1,186 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  EDITOR
+  ADMIN
+}
+
+enum SlideMode {
+  cutout
+  fullImage
+}
+
+enum TileDisplayMode {
+  cutout
+  cover
+}
+
+enum ProductType {
+  digital
+  physical
+}
+
+model User {
+  id            String          @id @default(cuid())
+  email         String          @unique
+  name          String?
+  passwordHash  String?
+  role          Role            @default(CUSTOMER)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  orders        Order[]
+  downloadGrants DownloadGrant[]
+}
+
+model HeroSlide {
+  id             String    @id @default(cuid())
+  sortOrder      Int       @default(0)
+  status         String    @default("PUBLISHED") // DRAFT | PUBLISHED
+  mode           SlideMode @default(cutout)
+  subjectImageId String?
+  fullImageId    String?
+  subjectImageUrl String?
+  alt            String    @default("Akira Cozer Hero Slide")
+  bgFrom         String    @default("#0a1a4a")
+  bgTo           String    @default("#120a35")
+  accent         String    @default("#0a1b8c")
+  headlineOverride String?
+  taglineOverride  String?
+  primaryCta     String?
+  secondaryCta   String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model FeaturedTile {
+  id                    String          @id @default(cuid())
+  label                 String
+  href                  String
+  sortOrder             Int             @default(0)
+  displayMode           TileDisplayMode @default(cover)
+  useLatestFromCategory Boolean         @default(false)
+  imageId               String?
+  imageUrl              String?
+  visible               Boolean         @default(true)
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+}
+
+model Product {
+  id             String        @id @default(cuid())
+  slug           String        @unique
+  title          String
+  summary        String
+  description    String?
+  priceInCents   Int
+  type           ProductType   @default(digital)
+  scaleRatio     String        @default("1:1 True Scale")
+  densityNote    String?
+  formats        String        @default("PDF, STL, DXF, SVG")
+  featured       Boolean       @default(false)
+  stock          Int           @default(999)
+  published      Boolean       @default(false)
+  primaryImage   String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  orderItems     OrderItem[]
+}
+
+model CalcMaterial {
+  id            String   @id @default(cuid())
+  name          String   @unique
+  densityFactor Float    // Multiplier relative to 75 kg/m3 EVA
+  densityKg     Int      // kg/m3
+  timeFactor    Float    @default(1.0)
+  active        Boolean  @default(true)
+}
+
+model CalcScale {
+  id            String   @id @default(cuid())
+  label         String   @unique
+  ratio         Float    @default(1.0)
+  active        Boolean  @default(true)
+}
+
+model BuildBook {
+  id             String    @id @default(cuid())
+  slug           String    @unique
+  title          String
+  summary        String
+  difficulty     String    @default("Intermediate")
+  estimatedHours Int       @default(12)
+  linkedProductSlug String?
+  published      Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model PortfolioItem {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  summary     String
+  award       String?
+  hoursSpent  Int?
+  published   Boolean  @default(false)
+  coverImage  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SiteSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model Order {
+  id             String        @id @default(cuid())
+  orderNumber    String        @unique
+  userId         String?
+  customerEmail  String
+  totalInCents   Int
+  status         String        @default("PAID")
+  createdAt      DateTime      @default(now())
+  user           User?         @relation(fields: [userId], references: [id])
+  items          OrderItem[]
+  downloadGrants DownloadGrant[]
+}
+
+model OrderItem {
+  id           String   @id @default(cuid())
+  orderId      String
+  productId    String
+  title        String
+  priceInCents Int
+  order        Order    @relation(fields: [orderId], references: [id])
+  product      Product  @relation(fields: [productId], references: [id])
+}
+
+model DownloadGrant {
+  id            String   @id @default(cuid())
+  orderId       String
+  userId        String?
+  fileKey       String
+  downloadCount Int      @default(0)
+  maxDownloads  Int      @default(5)
+  expiresAt     DateTime?
+  order         Order    @relation(fields: [orderId], references: [id])
+  user          User?    @relation(fields: [userId], references: [id])
+}
+
+model PlatformLink {
+  id        String   @id @default(cuid())
+  label     String
+  url       String
+  sortOrder Int      @default(0)
+  active    Boolean  @default(true)
+}
