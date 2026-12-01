@@ -1,15 +1,28 @@
 import React from 'react';
-import HeroSlideshow from '@/components/HeroSlideshow';
-import FeaturedTiles from '@/components/FeaturedTiles';
+import { HeroStage } from '@/components/landing/HeroStage';
+import { FeaturedPosts } from '@/components/landing/FeaturedPosts';
+import type { FeaturedTile as LandingFeaturedTile } from '@/components/landing/types';
 import Calibrator from '@/components/Calibrator';
 import { prisma } from '@/lib/prisma';
-import { HeroSlide, PlatformLink, CalcMaterial, CalcScale } from '@/types';
+import { getHeroProps } from '@/lib/hero';
+import { CalcMaterial, CalcScale, FeaturedTile } from '@/types';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+export const metadata = {
+  title: 'Akira Cozer: Master Armor Blueprints, Cosplay Patterns & Atelier Store',
+  description: 'Creator-led cosplay armorer, costume designer, and prop-maker storefront and portfolio. Verified 1:1 true-scale fabrication standards.',
+  alternates: {
+    canonical: 'https://akiracozer.com/',
+  },
+};
 
 export default async function HomePage() {
-  let slides: HeroSlide[] = [];
-  let platformLinks: PlatformLink[] = [];
+  const heroProps = await getHeroProps();
   let materials: CalcMaterial[] = [];
   let scales: CalcScale[] = [];
+  let featuredTiles: FeaturedTile[] = [];
 
   // Calibrator constant defaults
   let baseHeightCm = 175;
@@ -18,22 +31,17 @@ export default async function HomePage() {
   let hoursPerSheet = 7.5;
 
   try {
-    slides = await prisma.heroSlide.findMany({
-      where: { status: 'PUBLISHED' },
-      orderBy: { sortOrder: 'asc' },
-    });
-
-    platformLinks = await prisma.platformLink.findMany({
-      where: { visible: true, active: true },
-      orderBy: { sortOrder: 'asc' },
-    });
-
     materials = await prisma.calcMaterial.findMany({
       where: { active: true },
     });
 
     scales = await prisma.calcScale.findMany({
       where: { active: true },
+    });
+
+    featuredTiles = await prisma.featuredTile.findMany({
+      where: { visible: true },
+      orderBy: { sortOrder: 'asc' },
     });
 
     // Database settings for calibrator
@@ -57,28 +65,34 @@ export default async function HomePage() {
       if (s.key === 'calc_hours_per_sheet') hoursPerSheet = parseFloat(s.value) || 7.5;
     });
   } catch {
-    // Fresh install or offline DB: empty states
-    slides = [];
-    platformLinks = [];
     materials = [];
     scales = [];
+    featuredTiles = [];
   }
+
+  const sourceTiles = featuredTiles;
+
+  // Map database featured tiles: imageSrc is set when admin uploaded an image or initial static
+  const mappedTiles: LandingFeaturedTile[] = sourceTiles.map((t) => ({
+    id: t.id,
+    label: t.label,
+    href: t.href,
+    imageSrc: t.imageUrl || (t as any).imageSrc || null,
+    alt: t.label,
+    mode: (t.displayMode === 'cutout' ? 'cutout' : 'cover') as 'cutout' | 'cover',
+  }));
 
   return (
     <main id="main-content">
-      <div className="landing-stack">
-        {/* Hero Slideshow: 0-slide fallback or live admin-uploaded slides */}
-        <HeroSlideshow
-          slides={slides}
-          heroIntervalMs={10000}
-          platformLinks={platformLinks}
+      <HeroStage {...heroProps} titleAs="h1">
+        <FeaturedPosts
+          title="Featured Posts"
+          viewAll={{ label: 'View All', href: '/featured' }}
+          tiles={mappedTiles}
         />
-      </div>
+      </HeroStage>
 
-      {/* 4 Parallelogram Featured Posts Tiles */}
-      <FeaturedTiles />
-
-      {/* Scale & Material Calibrator: hidden when no materials exist */}
+      {/* Scale & Material Calibrator */}
       <Calibrator
         materials={materials}
         scales={scales}
@@ -86,6 +100,7 @@ export default async function HomePage() {
         sheetWeightKg={sheetWeightKg}
         baseDensityRef={baseDensityRef}
         hoursPerSheet={hoursPerSheet}
+        shopEnabled={heroProps.shopEnabled ?? true}
       />
     </main>
   );

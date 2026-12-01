@@ -73,3 +73,13 @@ This document tracks all open design, architectural, and business questions as m
 - **Question:** Is the brand mark `akiracozer.com` strictly typographic (bold editorial serif), or will a vector SVG/PNG logo mark be uploaded?
 - **Current Working Assumption / Recommendation:** Typographic bold editorial serif `akiracozer.com` by default, with an admin toggle in Site Settings allowing an uploaded vector SVG mark to replace the text mark.
 - **Status:** Implemented in header component.
+
+---
+
+### Question 11: Content Security Policy (CSP) & 'unsafe-inline' in script-src
+- **Question:** Why does `script-src` contain `'unsafe-inline'` instead of per-request dynamic cryptographic nonces?
+- **Decision & Known Trade-off:** `script-src` is configured as:
+  `script-src 'self' 'unsafe-inline' 'unsafe-eval' https://challenges.cloudflare.com https://hcaptcha.com`
+  Because public pages are pre-rendered statically (`○ Static`) for edge CDN caching and sub-100ms LCP, per-request dynamic nonces cannot be generated without forcing Next.js into dynamic SSR. Next.js inline bootstrap/hydration scripts and anti-bot challenge widgets (Turnstile/hCaptcha) require `'unsafe-inline'`. This is an accepted, documented trade-off because public pages are static and all rich text is strictly sanitized.
+- **Status:** **DOCUMENTED KNOWN TRADE-OFF** (No code change required).
+

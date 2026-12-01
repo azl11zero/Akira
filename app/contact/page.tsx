@@ -1,68 +1,38 @@
-'use client';
+import React from 'react';
+import { getSiteSettings } from '@/lib/settings';
+import ContactForm from '@/components/ContactForm';
+import { PageShell } from '@/components/pages/PageShell';
 
-import React, { useState } from 'react';
+export const dynamic = 'force-dynamic';
 
-export default function ContactPage() {
-  const [submitted, setSubmitted] = useState(false);
+export const metadata = {
+  title: 'Contact • Akira Cozer',
+  description: 'Inquire about custom armor fabrication, weapon props, digital vector drafting, or licensing.',
+  alternates: {
+    canonical: 'https://akiracozer.com/contact',
+  },
+};
+
+export default async function ContactPage() {
+  const settings = await getSiteSettings();
+
+  const introNode = settings.contactEmail ? (
+    <p className="m-0 text-[15px] text-[#5b5b5b]">
+      Prefer email?{' '}
+      <a
+        href={`mailto:${settings.contactEmail}`}
+        className="text-[#0b0b0b] underline hover:opacity-80 transition-opacity font-medium"
+      >
+        {settings.contactEmail}
+      </a>
+    </p>
+  ) : null;
 
   return (
-    <main className="py-16 lg:py-24 bg-paper min-h-[60vh]">
-      <div className="max-w-[800px] mx-auto px-6 lg:px-12">
-        <h1 className="font-display font-extrabold text-4xl lg:text-5xl text-ink tracking-tight mb-4">
-          Commissions &amp; Contact
-        </h1>
-        <p className="text-ink-secondary text-lg mb-10">
-          Inquire about custom armor fabrication, weapon props, or personalized digital vector drafting.
-        </p>
-
-        {submitted ? (
-          <div className="bg-paper-soft border-2 border-border-strong p-8 text-center">
-            <h2 className="font-display font-bold text-2xl mb-2">Inquiry Received</h2>
-            <p className="text-ink-secondary">Akira Cozer reviews all commission parameters and replies within 48 hours.</p>
-          </div>
-        ) : (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setSubmitted(true);
-            }}
-            className="bg-paper p-8 border-2 border-border-strong space-y-6"
-          >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div>
-                <label htmlFor="name" className="block text-sm font-semibold mb-2">Your Name</label>
-                <input id="name" required className="w-full h-12 px-4 border-2 border-border-strong text-base outline-none focus:border-brand-red" />
-              </div>
-              <div>
-                <label htmlFor="email" className="block text-sm font-semibold mb-2">Email Address</label>
-                <input id="email" type="email" required className="w-full h-12 px-4 border-2 border-border-strong text-base outline-none focus:border-brand-red" />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="scope" className="block text-sm font-semibold mb-2">Project Scope</label>
-              <select id="scope" className="w-full h-12 px-4 border-2 border-border-strong text-base outline-none focus:border-brand-red">
-                <option value="full-suit">Complete Armor Mastercraft Suit</option>
-                <option value="helmet">Articulated Helmet / Visor Only</option>
-                <option value="prop">Custom Weapon / Prop Model</option>
-                <option value="digital">Custom Vector Pattern Scaling</option>
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="details" className="block text-sm font-semibold mb-2">Project Description &amp; Deadline</label>
-              <textarea id="details" rows={5} required className="w-full p-4 border-2 border-border-strong text-base outline-none focus:border-brand-red" />
-            </div>
-
-            <button
-              type="submit"
-              className="w-full h-[52px] bg-ink text-white font-body font-bold text-sm tracking-wider uppercase hover:bg-brand-red transition-colors flex items-center justify-center"
-            >
-              Submit Commission Inquiry
-            </button>
-          </form>
-        )}
+    <PageShell title="Contact" intro={introNode}>
+      <div className="max-w-[70ch]">
+        <ContactForm commissionsEnabled={settings.commissionsEnabled} />
       </div>
-    </main>
+    </PageShell>
   );
 }

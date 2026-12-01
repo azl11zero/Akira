@@ -1,39 +1,85 @@
 import React from 'react';
+import { notFound } from 'next/navigation';
+import { Metadata } from 'next';
+import { unstable_cache } from 'next/cache';
 import { prisma } from '@/lib/prisma';
+import { getHeroProps } from '@/lib/hero';
+import { HeroStage } from '@/components/landing/HeroStage';
+import { PageBlock, TextBlock } from '@/types';
+
+export const revalidate = 3600;
+
+const getAboutContent = unstable_cache(
+  async () => {
+    try {
+      return await prisma.contentBlock.findUnique({
+        where: { key: 'about' },
+      });
+    } catch {
+      return null;
+    }
+  },
+  ['about-content-block'],
+  { revalidate: 3600, tags: ['about-content', 'about'] }
+);
+
+export async function generateMetadata(): Promise<Metadata> {
+  const block = await getAboutContent();
+  if (block && !block.published) {
+    return { title: 'Not Found' };
+  }
+  return {
+    title: block?.seoTitle || block?.title || 'About • Akira Cozer',
+    description: block?.seoDescription || 'About Akira, a self-taught cosplayer based in Bangladesh.',
+    alternates: {
+      canonical: 'https://akiracozer.com/about',
+    },
+  };
+}
 
 export default async function AboutPage() {
-  let block = null;
-  try {
-    block = await prisma.contentBlock.findUnique({
-      where: { key: 'about' },
-    });
-  } catch {}
+  const [heroProps, block] = await Promise.all([
+    getHeroProps(),
+    getAboutContent(),
+  ]);
 
-  if (!block || !block.published || !block.body) {
-    return (
-      <main className="py-16 lg:py-24 bg-paper min-h-[60vh]">
-        <div className="max-w-[1000px] mx-auto px-6 lg:px-12">
-          <h1 className="font-display text-4xl lg:text-5xl text-ink tracking-tight mb-8">
-            About Akira Cozer
-          </h1>
-          <div className="p-8 border-2 border-dashed border-border-subtle text-center text-ink-secondary text-base">
-            No published content block found. Content is editable in the admin panel.
-          </div>
-        </div>
-      </main>
-    );
+  // Unpublished returns 404
+  if (block && !block.published) {
+    notFound();
   }
 
+  let blocks: PageBlock[] = [];
+  if (block && block.published && block.body) {
+    try {
+      blocks = JSON.parse(block.body);
+    } catch {
+      blocks = [];
+    }
+  }
+
+  const paragraphs = blocks.filter((b): b is TextBlock => b.type === 'text' && Boolean(b.content));
+
   return (
-    <main className="py-16 lg:py-24 bg-paper min-h-[60vh]">
-      <div className="max-w-[1000px] mx-auto px-6 lg:px-12">
-        <h1 className="font-display text-4xl lg:text-5xl text-ink tracking-tight mb-8">
-          {block.title || 'About Akira Cozer'}
-        </h1>
-        <div className="prose prose-lg text-ink-secondary space-y-6 whitespace-pre-wrap">
-          {block.body}
+    <main id="main-content">
+      <HeroStage {...heroProps} titleAs="p" />
+      <section className="about-section">
+        <div className="about-grid">
+          <div className="about-heading-col">
+            <h1 className="about-title">About</h1>
+          </div>
+          <div className="about-body-col">
+            {paragraphs.length === 0 ? (
+              <p className="about-empty">Nothing here yet.</p>
+            ) : (
+              paragraphs.map((p, idx) => (
+                <p key={p.id || idx} className="about-paragraph">
+                  {p.content}
+                </p>
+              ))
+            )}
+          </div>
         </div>
-      </div>
+      </section>
     </main>
   );
 }

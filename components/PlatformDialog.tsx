@@ -7,6 +7,7 @@ interface PlatformDialogProps {
   isOpen: boolean;
   onClose: () => void;
   links: PlatformLink[];
+  triggerRef?: React.RefObject<HTMLElement | null>;
 }
 
 // Bundled Accessible SVG Icons
@@ -70,8 +71,13 @@ export default function PlatformDialog({
   isOpen,
   onClose,
   links,
+  triggerRef,
 }: PlatformDialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const lastActiveElementRef = useRef<HTMLElement | null>(null);
 
   // Validate https:// URLs only
   const validLinks = links.filter((link) => {
@@ -83,19 +89,73 @@ export default function PlatformDialog({
     }
   });
 
-  // Handle escape key and focus trap
+  // Handle escape key, focus trapping, and focus restoration
   useEffect(() => {
     if (!isOpen) return;
 
+    // In WebKit, clicking a button element moves focus to document.body rather than
+    // the button. We prioritize explicit triggerRef, then non-body activeElement,
+    // then fallback to #hero-platforms-btn.
+    const currentTrigger = triggerRef?.current;
+    const active = document.activeElement as HTMLElement | null;
+    const trigger =
+      currentTrigger ||
+      (active && active !== document.body ? active : document.getElementById('hero-platforms-btn'));
+    lastActiveElementRef.current = trigger;
+
+    // Immediate focus + RAF fallback for cross-browser reliability
+    closeButtonRef.current?.focus();
+    const rafId = requestAnimationFrame(() => {
+      closeButtonRef.current?.focus();
+    });
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose();
+        e.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+
+      if (e.key === 'Tab') {
+        if (!dialogRef.current) return;
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => !el.hasAttribute('disabled') && el.tabIndex !== -1);
+
+        if (focusables.length === 0) return;
+
+        const firstElement = focusables[0];
+        const lastElement = focusables[focusables.length - 1];
+
+        if (e.shiftKey) {
+          if (document.activeElement === firstElement || document.activeElement === dialogRef.current) {
+            e.preventDefault();
+            lastElement.focus();
+          }
+        } else {
+          if (document.activeElement === lastElement) {
+            e.preventDefault();
+            firstElement.focus();
+          }
+        }
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('keydown', handleKeyDown);
+      const toFocus = currentTrigger || lastActiveElementRef.current;
+      if (toFocus && typeof toFocus.focus === 'function') {
+        toFocus.focus();
+        requestAnimationFrame(() => {
+          toFocus.focus();
+        });
+      }
+    };
+  }, [isOpen, triggerRef]);
 
   if (!isOpen || validLinks.length === 0) return null;
 
@@ -119,6 +179,7 @@ export default function PlatformDialog({
             Official Channels &amp; Stores
           </h2>
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             className="text-2xl font-bold p-1 text-ink hover:text-brand-red"

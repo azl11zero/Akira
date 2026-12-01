@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akira Cozer: Master Armor Blueprints, Cosplay Patterns &amp; Atelier Store</title>
+  <meta name="description" content="Creator-led cosplay armorer, costume designer, and prop-maker storefront and portfolio. Verified 1:1 true-scale fabrication standards." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./app/landing.css" />
+  <style>
+    :root {
+      --font-display: 'DM Serif Display', Georgia, serif;
+      --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: #0b0b0b;
+      font-family: var(--font-body);
+      overflow-x: hidden;
+    }
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    main { flex: 1; }
+    .static-footer {
+      background-color: #000000;
+      color: #ffffff;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 3.5rem 3.2vw 2.5rem;
+    }
+    .static-footer__wrap {
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    .static-footer__grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+      margin-bottom: 3rem;
+    }
+    @media (min-width: 640px) {
+      .static-footer__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (min-width: 1024px) {
+      .static-footer__grid {
+        grid-template-columns: 1fr 1fr 0.85fr 1fr auto;
+        gap: 2rem;
+      }
+    }
+    .static-footer h2 {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: 1.25rem;
+      color: #ffffff;
+      margin: 0 0 1rem;
+    }
+    .static-footer ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+      font-size: 15px;
+    }
+    .static-footer a {
+      color: #ffffff;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .static-footer a:hover {
+      text-decoration: underline;
+    }
+    .static-footer__email {
+      white-space: nowrap;
+    }
+    .static-footer__socials-label {
+      display: block;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #ffffff;
+      margin: 0.25rem 0 0.45rem;
+    }
+    .static-footer__bottom {
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 13px;
+      color: #ffffff;
+    }
+    @media (min-width: 640px) {
+      .static-footer__bottom {
+        flex-direction: row;
+      }
+    }
+    .static-footer__credits {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .static-modal[hidden] { display: none; }
+    .static-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .static-modal__card {
+      background: #ffffff;
+      color: #0b0b0b;
+      width: 100%;
+      max-width: 28rem;
+      padding: 2rem;
+      border: 2px solid #0b0b0b;
+      position: relative;
+    }
+    .static-modal__close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: none;
+      border: 1px solid #e4dedc;
+      color: #0b0b0b;
+      width: 2rem;
+      height: 2rem;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header" role="banner">
+    <div class="site-header__bar" aria-hidden="true"></div>
+    <div class="site-header__inner">
+      <a href="#hero-section" class="site-logo">akiracozer.com</a>
+      <nav aria-label="Main Navigation">
+        <ul class="site-nav">
+          <li class="site-nav__item"><a href="#hero-section" class="site-nav__link is-active">Home</a></li>
+          <li class="site-nav__item">
+            <button type="button" class="site-nav__link" aria-expanded="false" aria-haspopup="true">
+              Shop
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            <ul class="site-nav__menu">
+              <li><a href="#featured"><span>Patterns and Templates</span><span class="tag-soon">Coming soon</span></a></li>
+              <li><a href="#featured"><span>STL Files</span><span class="tag-soon">Coming soon</span></a></li>
+            </ul>
+          </li>
+          <li class="site-nav__item">
+            <button type="button" class="site-nav__link" aria-expanded="false" aria-haspopup="true">
+              Categories
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            <ul class="site-nav__menu">
+              <li><a href="#featured"><span>Fabric Patterns</span><span class="tag-soon">Coming soon</span></a></li>
+              <li><a href="#featured"><span>Armour/Prop Patterns</span><span class="tag-soon">Coming soon</span></a></li>
+              <li><a href="#featured"><span>Tutorials / Book Builds</span></a></li>
+            </ul>
+          </li>
+          <li class="site-nav__item">
+            <button type="button" class="site-nav__link" aria-expanded="false" aria-haspopup="true">
+              Portfolio
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            <ul class="site-nav__menu">
+              <li><a href="#featured"><span>Cosplays</span></a></li>
+              <li><a href="#featured"><span>Commissions</span></a></li>
+            </ul>
+          </li>
+          <li class="site-nav__item"><a href="#featured" class="site-nav__link">Featured</a></li>
+          <li class="site-nav__item"><a href="mailto:akiracozer.connect@gmail.com" class="site-nav__link">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="site-actions">
+        <button type="button" class="icon-btn menu-toggle" id="mobile-toggle" aria-label="Open menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+      </div>
+    </div>
+    <div class="site-drawer" id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Navigation Menu" hidden>
+      <button type="button" class="icon-btn site-drawer__close" id="mobile-close" aria-label="Close menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+      </button>
+      <div><a href="#hero-section">Home</a></div>
+      <div>
+        <a href="#featured">Shop</a>
+        <a href="#featured" class="sub">Patterns and Templates <span class="tag-soon">Coming soon</span></a>
+        <a href="#featured" class="sub">STL Files <span class="tag-soon">Coming soon</span></a>
+      </div>
+      <div>
+        <a href="#featured">Categories</a>
+        <a href="#featured" class="sub">Fabric Patterns <span class="tag-soon">Coming soon</span></a>
+        <a href="#featured" class="sub">Armour/Prop Patterns <span class="tag-soon">Coming soon</span></a>
+        <a href="#featured" class="sub">Tutorials / Book Builds</a>
+      </div>
+      <div>
+        <a href="#featured">Portfolio</a>
+        <a href="#featured" class="sub">Cosplays</a>
+        <a href="#featured" class="sub">Commissions</a>
+      </div>
+      <div><a href="#featured">Featured</a></div>
+      <div><a href="mailto:akiracozer.connect@gmail.com">Contact</a></div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <div class="stage" id="hero-stage" style="--slide-accent: #041b84; --slide-line: #999999;">
+      <section class="hero" id="hero-section" aria-label="Hero Showcase">
+        <div class="hero__bg" aria-hidden="true">
+          <div class="slide" data-state="shown">
+            <div class="slide__bg" id="hero-bg" style="--bg-from: #14343f; --bg-to: #0d0a1f; --angle: 135deg; --grad-stop: 100%; --glow: rgb(80 50 160 / .55); --gx: 62%; --gy: 55%; --gs: 60%;"></div>
+          </div>
+        </div>
+        <div class="hero__copy">
+          <h1 class="hero__title">AKIRA COZER</h1>
+          <p class="hero__tag">
+            <span class="hero__tag-text">
+              <span>Cosplay</span>
+              <span> <span class="hero__dot" aria-hidden="true">&bull;</span> Designing</span>
+              <span> <span class="hero__dot" aria-hidden="true">&bull;</span> Propmaking</span>
+            </span>
+          </p>
+          <div class="hero__actions">
+            <button type="button" class="hero-btn" id="platforms-open">PLATFORMS</button>
+            <a href="#featured" class="hero-btn">SHOP <span class="tag-soon">Coming soon</span></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="featured" id="featured" aria-labelledby="featured-title">
+        <h2 id="featured-title" class="featured__title">Featured Posts</h2>
+        <a class="featured__all" href="#featured">
+          View All
+          <svg viewBox="0 0 26 10" aria-hidden="true"><path d="M0 5h24M20 1l4 4-4 4" /></svg>
+        </a>
+        <ul class="featured__strip">
+          <li>
+            <a href="#featured" class="tile">
+              <span class="tile__shape" aria-hidden="true"></span>
+              <span class="tile__row">
+                <span class="tile__label">New Cosplay</span>
+                <span class="tile__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a href="#featured" class="tile">
+              <span class="tile__shape" aria-hidden="true"></span>
+              <span class="tile__row">
+                <span class="tile__label">Browse Patterns</span>
+                <span class="tile__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a href="#featured" class="tile">
+              <span class="tile__shape" aria-hidden="true"></span>
+              <span class="tile__row">
+                <span class="tile__label">Tutorials</span>
+                <span class="tile__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a href="#featured" class="tile">
+              <span class="tile__shape" aria-hidden="true"></span>
+              <span class="tile__row">
+                <span class="tile__label">Featured</span>
+                <span class="tile__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="static-footer" role="contentinfo">
+    <div class="static-footer__wrap">
+      <div class="static-footer__grid">
+        <div>
+          <h2>akiracozer.com</h2>
+          <ul>
+            <li><a href="#main-content">About me</a></li>
+            <li><a href="mailto:akiracozer.connect@gmail.com">Contact</a></li>
+            <li><a href="#featured">FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Categories</h2>
+          <ul>
+            <li><a href="#featured">Fabric Patterns</a></li>
+            <li><a href="#featured">Armour/Prop Patterns</a></li>
+            <li><a href="#featured">Tutorials / Book Builds</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Tutorials</h2>
+          <ul>
+            <li><a href="#featured">Tutorials</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Featured</h2>
+          <ul>
+            <li><a href="#featured">New Cosplay</a></li>
+            <li><a href="#featured">Browse Patterns</a></li>
+            <li><a href="#featured">Tutorials</a></li>
+            <li><a href="#featured">Featured</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Connect</h2>
+          <ul>
+            <li><a href="mailto:akiracozer.connect@gmail.com" class="static-footer__email">akiracozer.connect@gmail.com</a></li>
+            <li><a href="mailto:akiracozer.connect@gmail.com">Commissions</a></li>
+            <li>
+              <span class="static-footer__socials-label">Socials</span>
+              <a href="https://www.instagram.com/akiracozer" target="_blank" rel="noopener noreferrer">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                </svg>
+                Instagram
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="static-footer__bottom">
+        <p style="margin:0">&copy; 2026 Akira Cozer. All rights reserved.</p>
+        <div class="static-footer__credits">
+          <span>Owner: Akira Cozer</span>
+          <span aria-hidden="true">&bull;</span>
+          <span>
+            Creator:
+            <a href="https://www.instagram.com/lowres.0p/" target="_blank" rel="noopener noreferrer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+              </svg>
+              lowres.0p
+            </a>
+          </span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="static-modal" id="platforms-modal" role="dialog" aria-modal="true" aria-labelledby="platforms-modal-title" hidden>
+    <div class="static-modal__card">
+      <button type="button" class="static-modal__close" id="platforms-close" aria-label="Close">&times;</button>
+      <h2 id="platforms-modal-title" style="font-family:var(--font-display);font-weight:400;margin:0 0 1rem;">Platforms</h2>
+      <a href="https://www.instagram.com/akiracozer" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.75rem 1.25rem;border:1px solid #0b0b0b;color:#0b0b0b;text-decoration:none;font-weight:600;">
+        Instagram
+      </a>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var drawer = document.getElementById('mobile-drawer');
+      var openBtn = document.getElementById('mobile-toggle');
+      var closeBtn = document.getElementById('mobile-close');
+      if (openBtn && drawer && closeBtn) {
+        openBtn.addEventListener('click', function () {
+          drawer.hidden = false;
+          drawer.classList.add('is-open');
+          openBtn.setAttribute('aria-expanded', 'true');
+        });
+        closeBtn.addEventListener('click', function () {
+          drawer.classList.remove('is-open');
+          drawer.hidden = true;
+          openBtn.setAttribute('aria-expanded', 'false');
+        });
+      }
+      var pOpen = document.getElementById('platforms-open');
+      var pModal = document.getElementById('platforms-modal');
+      var pClose = document.getElementById('platforms-close');
+      if (pOpen && pModal && pClose) {
+        pOpen.addEventListener('click', function () { pModal.hidden = false; });
+        pClose.addEventListener('click', function () { pModal.hidden = true; });
+      }
+      document.querySelectorAll('.site-nav__item > button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var li = btn.parentElement;
+          var wasOpen = li.classList.contains('is-open');
+          document.querySelectorAll('.site-nav__item.is-open').forEach(function (el) {
+            el.classList.remove('is-open');
+            var b = el.querySelector('button');
+            if (b) b.setAttribute('aria-expanded', 'false');
+          });
+          if (!wasOpen) {
+            li.classList.add('is-open');
+            btn.setAttribute('aria-expanded', 'true');
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

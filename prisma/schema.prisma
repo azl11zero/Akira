@@ -15,6 +15,7 @@ enum Role {
 
 enum SlideMode {
   cutout
+  canvas
   fullImage
 }
 
@@ -28,21 +29,39 @@ enum ProductType {
   physical
 }
 
+enum PortfolioType {
+  COSPLAY
+  COMMISSION
+}
+
 model User {
-  id            String          @id @default(cuid())
-  email         String          @unique
-  name          String?
-  passwordHash  String?
-  role          Role            @default(CUSTOMER)
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
-  orders        Order[]
-  downloadGrants DownloadGrant[]
+  id               String          @id @default(cuid())
+  name             String
+  email            String          @unique
+  emailVerified    Boolean         @default(true) // Immediate signup, no email verification
+  image            String?
+  role             String          @default("CUSTOMER") // CUSTOMER | EDITOR | ADMIN
+  twoFactorEnabled Boolean?        @default(false)
+  resetToken       String?
+  resetExpiresAt   DateTime?
+  banned           Boolean?        @default(false)
+  banReason        String?
+  banExpires       DateTime?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  sessions         Session[]
+  accounts         Account[]
+  twofactors       TwoFactor[]
+  orders           Order[]
+  downloadGrants   DownloadGrant[]
+  auditLogs        AuditLog[]
+
+  @@map("user")
 }
 
 model HeroSlide {
   id             String    @id @default(cuid())
-  sortOrder      Int       @default(0)
+  sortOrder      Int       @unique @default(0)
   status         String    @default("PUBLISHED") // DRAFT | PUBLISHED
   mode           SlideMode @default(cutout)
   subjectImageId String?
@@ -51,15 +70,29 @@ model HeroSlide {
   alt            String    @default("Akira Cozer Hero Slide")
   bgFrom         String    @default("#0a1a4a")
   bgTo           String    @default("#120a35")
+  bgAngle        Float?    @default(135.0)
+  photoSrc       String?
+  photoSrcSet    String?
+  fadeStart      Float?
+  fadeEnd        Float?
+  gradStop       Float?    @default(100.0)
   accent         String    @default("#0a1b8c")
-  glowColor      String?   @default("rgba(0, 180, 180, 0.22)")
+  lineColor      String    @default("rgba(255, 255, 255, 0.45)")
+  glowColor      String    @default("rgba(0, 180, 180, 0.22)")
   glowX          Float     @default(68.0)
   glowY          Float     @default(45.0)
   glowStrength   Float     @default(0.22)
+  rise           Float     @default(68.0)
+  scale          Float     @default(1.0)
+  offsetX        Float     @default(0.0)
+  offsetY        Float     @default(0.0)
+  visibleLeftPct Float     @default(0.0)
   headlineOverride String?
   taglineOverride  String?
   primaryCta     String?
   secondaryCta   String?
+  startsAt       DateTime?
+  endsAt         DateTime?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 }
@@ -115,29 +148,63 @@ model CalcScale {
 }
 
 model BuildBook {
-  id             String    @id @default(cuid())
-  slug           String    @unique
-  title          String
-  summary        String
-  difficulty     String    @default("Intermediate")
-  estimatedHours Int       @default(12)
+  id                String    @id @default(cuid())
+  slug              String    @unique
+  title             String
+  summary           String
+  difficulty        String    @default("Intermediate")
+  estimatedHours    Int       @default(12)
+  cover             String?
+  coverImage        String?
+  materials         String?   // JSON array of material items: [{ name, quantity, note }]
+  steps             String?   // JSON array of steps: [{ id, title, content, imageUrl }]
+  status            String    @default("DRAFT") // "DRAFT" | "PUBLISHED"
+  published         Boolean   @default(false)
+  isFeatured        Boolean   @default(false)
+  relatedProductId  String?
   linkedProductSlug String?
-  published      Boolean   @default(false)
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  seoTitle          String?
+  seoDescription    String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 }
 
 model PortfolioItem {
-  id          String   @id @default(cuid())
-  slug        String   @unique
-  title       String
-  summary     String
-  award       String?
-  hoursSpent  Int?
-  published   Boolean  @default(false)
-  coverImage  String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id             String           @id @default(cuid())
+  slug           String           @unique
+  title          String
+  type           PortfolioType    @default(COSPLAY)
+  series         String?
+  character      String?
+  year           Int?
+  cover          String?
+  coverImage     String?
+  summary        String?
+  body           String?          // Rich text / blocks JSON
+  tags           String?          // Comma-separated or JSON
+  awards         String?
+  award          String?
+  hoursSpent     Int?
+  status         String           @default("DRAFT") // "DRAFT" | "PUBLISHED"
+  published      Boolean          @default(false)
+  isFeatured     Boolean          @default(false)
+  seoTitle       String?
+  seoDescription String?
+  images         PortfolioImage[]
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+}
+
+model PortfolioImage {
+  id              String        @id @default(cuid())
+  portfolioItemId String
+  portfolioItem   PortfolioItem @relation(fields: [portfolioItemId], references: [id], onDelete: Cascade)
+  media           String        // Image URL / path
+  caption         String?
+  sortOrder       Int           @default(0)
+  createdAt       DateTime      @default(now())
+
+  @@index([portfolioItemId])
 }
 
 model SiteSetting {
@@ -201,16 +268,178 @@ model Media {
   size       Int
   width      Int?
   height     Int?
-  alt        String?
+  alt        String   // Required alt text
+  variants   String?  // JSON string storing responsive webp/avif variant paths
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 }
 
 model ContentBlock {
-  key       String   @id // e.g. "about", "terms", "privacy", "refunds", "license"
-  title     String?
-  body      String?
-  published Boolean  @default(false)
+  key            String        @id // e.g. "about", "terms", "privacy", "refunds", "license"
+  title          String?
+  body           String?       // JSON-encoded array of ContentBlockItem
+  published      Boolean       @default(false)
+  seoTitle       String?
+  seoDescription String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  versions       PageVersion[]
+}
+
+model PageVersion {
+  id             String       @id @default(cuid())
+  pageKey        String
+  title          String?
+  body           String?
+  seoTitle       String?
+  seoDescription String?
+  createdAt      DateTime     @default(now())
+  page           ContentBlock @relation(fields: [pageKey], references: [key], onDelete: Cascade)
+
+  @@index([pageKey])
+}
+
+model FaqItem {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  sortOrder Int      @default(0)
+  visible   Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  project   String?
+  deadline  String?
+  budget    String?
+  status    String   @default("new") // new | read | replied | spam
+  ipAddress String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Session {
+  id             String   @id @default(cuid())
+  expiresAt      DateTime
+  token          String   @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  ipAddress      String?
+  userAgent      String?
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  impersonatedBy String?
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model TwoFactor {
+  id                      String    @id @default(cuid())
+  secret                  String    // Encrypted AES-256-GCM at rest
+  backupCodes             String    // Encrypted JSON array of backup codes
+  userId                  String    @unique
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  verified                Boolean   @default(false)
+  failedVerificationCount Int       @default(0)
+  lockedUntil             DateTime?
+
+  @@index([userId])
+  @@map("twoFactor")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  adminId    String
+  action     String
+  targetType String
+  targetId   String?
+  details    String?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+  admin      User     @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+  @@map("audit_log")
+}
+
+model RateLimitRecord {
+  id             String    @id @default(cuid())
+  key            String    @unique // ip:action:identity
+  failedAttempts Int       @default(0)
+  lastAttemptAt  DateTime  @default(now())
+  blockedUntil   DateTime?
+  updatedAt      DateTime  @updatedAt
+
+  @@map("rate_limit_record")
+}
+
+model NavItem {
+  id        String    @id @default(cuid())
+  label     String
+  href      String
+  parentId  String?
+  location  String    @default("header") // "header" | "footer"
+  sortOrder Int       @default(0)
+  visible   Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  parent    NavItem?  @relation("NavChildren", fields: [parentId], references: [id], onDelete: Cascade)
+  children  NavItem[] @relation("NavChildren")
+
+  @@map("nav_item")
+}
+
+model FeaturedBuild {
+  id                  String   @id @default(cuid())
+  image               String
+  alt                 String
+  builderName         String
+  caption             String
+  url                 String?  // optional https link
+  permissionConfirmed Boolean  @default(false)
+  sortOrder           Int      @default(0)
+  status              String   @default("DRAFT") // "DRAFT" | "PUBLISHED"
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@map("featured_build")
+}
+
+model Verification {
+  id         String    @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime? @default(now())
+  updatedAt  DateTime? @updatedAt
+
+  @@map("verification")
 }

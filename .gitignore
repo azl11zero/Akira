@@ -34,3 +34,19 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# database
+.pgdata/
+
+# storage & local private assets
+uploads/
+/public/uploads/
+/private-assets/
+/design/reference/
+design/review/
+unpacked_templates/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.ico

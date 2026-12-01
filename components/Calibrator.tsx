@@ -11,6 +11,7 @@ interface CalibratorProps {
   sheetWeightKg?: number;
   baseDensityRef?: number;
   hoursPerSheet?: number;
+  shopEnabled?: boolean;
 }
 
 export default function Calibrator({
@@ -20,6 +21,7 @@ export default function Calibrator({
   sheetWeightKg = 0.38,
   baseDensityRef = 75,
   hoursPerSheet = 7.5,
+  shopEnabled = false,
 }: CalibratorProps) {
   const { addItem } = useCart();
 
@@ -173,13 +175,19 @@ export default function Calibrator({
               <em>Rough estimate only: Formula: Estimated Sheets = Base Sheets &times; (Wearer Height / {baseHeightCm}cm &times; Scale Ratio)&sup2; &times; Material Density Factor. Finished Weight = Sheets &times; {sheetWeightKg}kg &times; (Material Density / {baseDensityRef}). Hours = Sheets &times; {hoursPerSheet}h &times; Time Multiplier. Actual yields depend on cutting layout.</em>
             </p>
 
-            <button
-              type="button"
-              onClick={handleAddToCart}
-              className="w-full h-[52px] bg-ink text-white font-body font-bold text-sm tracking-wider uppercase hover:bg-brand-red transition-colors flex items-center justify-center"
-            >
-              Add Calibrated Blueprint to Cart
-            </button>
+            {shopEnabled ? (
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                className="w-full h-[52px] bg-ink text-white font-body font-bold text-sm tracking-wider uppercase hover:bg-brand-red transition-colors flex items-center justify-center"
+              >
+                Add Calibrated Blueprint to Cart
+              </button>
+            ) : (
+              <div className="w-full py-4 bg-paper-card border-2 border-border-subtle text-center text-xs font-bold uppercase tracking-wider text-ink-secondary">
+                Atelier Shop Paused &bull; Blueprints Coming Soon
+              </div>
+            )}
           </div>
 
         </div>

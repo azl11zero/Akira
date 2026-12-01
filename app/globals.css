@@ -46,7 +46,6 @@
 }
 
 html {
-  scrollbar-gutter: stable;
   overflow-x: hidden;
 }
 
@@ -64,116 +63,13 @@ body {
 /* Typography: DM Serif Display strictly weight 400 with no faux bold synthesis */
 .font-display {
   font-family: var(--font-display), Georgia, serif;
-  font-weight: 400 !important;
+  font-weight: 400;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
 }
 
 .font-body {
   font-family: var(--font-body), system-ui, -apple-system, sans-serif;
-}
-
-/* Stacking context: Header (z1/z3) & Hero (z0/z2/z3) */
-.landing-stack {
-  position: relative;
-  width: 100%;
-  overflow: visible;
-}
-
-.site-header {
-  position: relative;
-  height: var(--header-height);
-  background-color: var(--paper);
-  border-bottom: 2px solid var(--border-subtle);
-  z-index: 1;
-}
-
-.header-inner {
-  position: relative;
-  z-index: 3;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  pointer-events: auto;
-}
-
-/* Hero Background Layer (z0) with calibrated glow */
-.hero-viewport {
-  position: relative;
-  height: var(--hero-height);
-  overflow: visible;
-  transition: background 600ms var(--ease-out);
-  z-index: 0;
-}
-
-/* Default Plain Brand-Ground when Zero Slides */
-.hero-plain-brand {
-  background: linear-gradient(135deg, #0e1222 0%, #06070d 100%); /* taste-skill-ignore */
-}
-
-/* Subject Cutout Layer (z2: rises into header bar) */
-.hero-subject-wrapper {
-  position: absolute;
-  bottom: 0;
-  right: 6%;
-  height: var(--cutout-height);
-  pointer-events: none;
-  z-index: 2;
-  display: flex;
-  align-items: flex-end;
-}
-
-.hero-subject-img {
-  max-height: 100%;
-  width: auto;
-  object-fit: contain;
-  object-position: bottom right;
-  transition: transform calc(var(--dur-slide) * 0.95) var(--ease-out);
-}
-
-/* Parallelogram Tiles (Slanted -20deg, Counter-skewed +20deg) */
-.featured-tile {
-  position: relative;
-  height: 275px;
-  background-color: var(--slide-accent);
-  transform: skewX(-20deg);
-  transition: background-color 600ms var(--ease-out), transform var(--dur-ui) var(--ease-out);
-  overflow: hidden;
-  display: block;
-}
-
-.featured-tile:hover {
-  transform: skewX(-20deg) translateY(-6px);
-}
-
-.featured-tile-inner {
-  position: absolute;
-  inset: 0;
-  transform: skewX(20deg);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 1.75rem 1.5rem;
-}
-
-.featured-tile-btn {
-  align-self: flex-end;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: #ffffff;
-  color: var(--slide-accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.25rem;
-  font-weight: 800;
-  transition: transform var(--dur-ui) var(--ease-out), color 600ms var(--ease-out);
-}
-
-.featured-tile:hover .featured-tile-btn {
-  transform: translateX(4px);
 }
 
 /* Accessible focus visible outlines */
@@ -187,5 +83,42 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ItemFlow layout variants */
+.item-flow-masonry {
+  column-count: 1;
+  column-gap: 1.25rem;
+}
+@media (min-width: 600px) {
+  .item-flow-masonry {
+    column-count: 2;
+  }
+}
+@media (min-width: 1100px) {
+  .item-flow-masonry {
+    column-count: 3;
+  }
+}
+.item-flow-masonry > * {
+  break-inside: avoid;
+  margin-bottom: 1.25rem;
+  display: block;
+}
+
+.item-flow-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+@media (min-width: 600px) {
+  .item-flow-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .item-flow-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

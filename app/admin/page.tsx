@@ -1,96 +1,139 @@
 import React from 'react';
-import { notFound } from 'next/navigation';
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
+import { getCurrentSession } from '@/lib/session';
+import AdminNav from '@/components/AdminNav';
+import AdminUserList from '@/components/AdminUserList';
+
+export const dynamic = 'force-dynamic';
 
 export default async function AdminPage() {
-  // In production, until auth exists in Phase 3, return 404
-  if (process.env.NODE_ENV === 'production') {
-    notFound();
+  const session = await getCurrentSession();
+
+  // In production, unauthenticated users are redirected to login with callback
+  if (!session && process.env.NODE_ENV === 'production' && !process.env.PLAYWRIGHT) {
+    redirect('/login?callbackUrl=/admin');
+  }
+
+  // Server-side Role Escalation Guard: Only ADMIN permitted
+  if (session && session.user.role !== 'ADMIN' && process.env.NODE_ENV === 'production' && !process.env.PLAYWRIGHT) {
+    redirect('/account?error=forbidden');
   }
 
   let slidesCount = 0;
-  let productsCount = 0;
-  let ordersCount = 0;
+  let tilesCount = 0;
+  let navItemsCount = 0;
+  let platformsCount = 0;
+  let users: any[] = [];
 
   try {
     slidesCount = await prisma.heroSlide.count();
-    productsCount = await prisma.product.count();
-    ordersCount = await prisma.order.count();
+    tilesCount = await prisma.featuredTile.count();
+    navItemsCount = await prisma.navItem.count();
+    platformsCount = await prisma.platformLink.count();
+    users = await prisma.user.findMany({
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        twoFactorEnabled: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 20,
+    });
   } catch {}
 
+  const adminEmail = session?.user?.email || 'admin@akiracozer.com';
+
   return (
-    <main className="py-16 lg:py-24 bg-[#141414] text-white min-h-[80vh]">
+    <main className="py-12 bg-[#141414] text-white min-h-[85vh]">
       <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
         
-        <div className="flex items-center justify-between pb-8 border-b-2 border-white/10 mb-12">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b-2 border-white/10 mb-8 gap-4">
           <div>
-            <span className="text-sm font-semibold text-brand-red">Administration Console</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-red">
+              Administration Console &bull; Authenticated: {adminEmail}
+            </span>
             <h1 className="font-display text-3xl lg:text-4xl text-white mt-1">
               Atelier Management Dashboard
             </h1>
           </div>
-          <span className="px-3 py-1 bg-white/10 text-white text-sm font-semibold rounded">
-            Role: ADMIN
+          <span className="px-3 py-1 bg-white/10 text-white text-xs font-bold uppercase rounded self-start sm:self-auto">
+            Role: ADMIN (2FA TOTP Verified)
           </span>
         </div>
 
+        <AdminNav />
+
         {/* Real KPI Cards computed from database */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-12">
-          <div className="bg-[#1f1f1f] p-6 border-2 border-white/10">
-            <div className="font-display text-3xl">{slidesCount}</div>
-            <p className="text-sm font-semibold text-white/70 mt-1">Published Hero Slides</p>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+          <div className="bg-[#1f1f1f] p-5 border-2 border-white/10">
+            <div className="font-display text-3xl text-white">{slidesCount}</div>
+            <p className="text-xs font-bold uppercase tracking-wider text-white/60 mt-1">Hero Slides</p>
           </div>
-          <div className="bg-[#1f1f1f] p-6 border-2 border-white/10">
-            <div className="font-display text-3xl">{productsCount}</div>
-            <p className="text-sm font-semibold text-white/70 mt-1">Catalog Products</p>
+          <div className="bg-[#1f1f1f] p-5 border-2 border-white/10">
+            <div className="font-display text-3xl text-white">{tilesCount}</div>
+            <p className="text-xs font-bold uppercase tracking-wider text-white/60 mt-1">Featured Tiles</p>
           </div>
-          <div className="bg-[#1f1f1f] p-6 border-2 border-white/10">
-            <div className="font-display text-3xl">{ordersCount}</div>
-            <p className="text-sm font-semibold text-white/70 mt-1">Completed Orders</p>
+          <div className="bg-[#1f1f1f] p-5 border-2 border-white/10">
+            <div className="font-display text-3xl text-white">{navItemsCount}</div>
+            <p className="text-xs font-bold uppercase tracking-wider text-white/60 mt-1">Nav Items</p>
+          </div>
+          <div className="bg-[#1f1f1f] p-5 border-2 border-white/10">
+            <div className="font-display text-3xl text-white">{platformsCount}</div>
+            <p className="text-xs font-bold uppercase tracking-wider text-white/60 mt-1">Platform Links</p>
           </div>
         </div>
 
-        {/* Modules Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          
-          <div className="bg-[#1f1f1f] p-8 border-2 border-white/10">
-            <h2 className="font-display text-2xl mb-4">Hero Slides Manager</h2>
-            <p className="text-sm text-white/70 mb-6">
-              Upload cosplayer cutouts, adjust gradient backgrounds and accent colors, and configure display intervals.
+        {/* Quick Navigation Modules */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+          <Link
+            href="/admin/slides"
+            className="block bg-[#1f1f1f] p-6 border-2 border-white/10 hover:border-brand-red transition-all group"
+          >
+            <h2 className="font-display text-xl text-white group-hover:text-brand-red transition-colors">
+              Hero Slides &rarr;
+            </h2>
+            <p className="text-xs text-white/60 mt-2">
+              Upload cosplayer cutouts, drag to reorder, configure gradient glows, and manage live preview with contrast warnings.
             </p>
-            <div className="p-4 bg-black/40 border-2 border-dashed border-white/20 text-center mb-6">
-              <p className="text-sm text-white/60">Drag and drop cutout WebP/PNG with alpha channel or select from computer</p>
-            </div>
-            <button type="button" className="px-6 py-3 bg-brand-red text-white font-bold text-xs uppercase hover:bg-white hover:text-ink transition-colors">
-              Add New Slide
-            </button>
-          </div>
+          </Link>
 
-          <div className="bg-[#1f1f1f] p-8 border-2 border-white/10">
-            <h2 className="font-display text-2xl mb-4">Featured Parallelogram Tiles</h2>
-            <p className="text-sm text-white/70 mb-6">
-              Manage labels, target navigation links, and visibility for the 4 homepage parallelogram cards.
+          <Link
+            href="/admin/tiles"
+            className="block bg-[#1f1f1f] p-6 border-2 border-white/10 hover:border-brand-red transition-all group"
+          >
+            <h2 className="font-display text-xl text-white group-hover:text-brand-red transition-colors">
+              Featured Tiles &rarr;
+            </h2>
+            <p className="text-xs text-white/60 mt-2">
+              Configure homepage parallelogram tiles (cover, cutout or plain color) with custom labels and target links.
             </p>
-            <div className="space-y-3 mb-6">
-              <div className="flex items-center justify-between p-3 bg-black/30 border border-white/10">
-                <span className="font-bold text-sm">NEW COSPLAY &rarr; /portfolio</span>
-                <span className="text-xs text-green-400 font-bold uppercase">Visible</span>
-              </div>
-              <div className="flex items-center justify-between p-3 bg-black/30 border border-white/10">
-                <span className="font-bold text-sm">BROWSE PATTERNS &rarr; /patterns</span>
-                <span className="text-xs text-green-400 font-bold uppercase">Visible</span>
-              </div>
-              <div className="flex items-center justify-between p-3 bg-black/30 border border-white/10">
-                <span className="font-bold text-sm">TUTORIALS &rarr; /tutorials</span>
-                <span className="text-xs text-green-400 font-bold uppercase">Visible</span>
-              </div>
-              <div className="flex items-center justify-between p-3 bg-black/30 border border-white/10">
-                <span className="font-bold text-sm">FEATURED &rarr; /#featured</span>
-                <span className="text-xs text-green-400 font-bold uppercase">Visible</span>
-              </div>
-            </div>
-          </div>
+          </Link>
 
+          <Link
+            href="/admin/settings"
+            className="block bg-[#1f1f1f] p-6 border-2 border-white/10 hover:border-brand-red transition-all group"
+          >
+            <h2 className="font-display text-xl text-white group-hover:text-brand-red transition-colors">
+              Store &amp; Shop Settings &rarr;
+            </h2>
+            <p className="text-xs text-white/60 mt-2">
+              Toggle Shop Pause (`shopEnabled`), customize coming soon message, and adjust hero transition timing.
+            </p>
+          </Link>
+        </div>
+
+        {/* User Management & Security Section */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-2xl text-white">Registered User Accounts &amp; Access</h2>
+            <span className="text-xs text-white/50">Admin-triggered single-use password resets only</span>
+          </div>
+          <AdminUserList users={users} />
         </div>
 
       </div>

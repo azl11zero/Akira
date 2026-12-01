@@ -1,4 +1,4 @@
-name: CI
+name: CI Quality & Security Pipeline
 
 on:
   push:
@@ -7,12 +7,14 @@ on:
     branches: [main, master]
 
 jobs:
-  build-and-test:
+  verify:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -23,20 +25,35 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Run Gitleaks Secret Scanner
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Generate Prisma Client
         run: npx prisma generate
 
-      - name: Run ESLint
+      - name: Run Linter
         run: npm run lint
 
-      - name: Build Next.js application
+      - name: Typecheck TypeScript
+        run: npx tsc --noEmit
+
+      - name: Security Audit (Fail on High/Critical)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Build Next.js Application
         run: npm run build
         env:
           DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/akiracozer?schema=public"
-          NEXTAUTH_SECRET: "ci-dummy-secret-at-least-32-chars-long"
+          BETTER_AUTH_SECRET: "ci-dummy-secret-at-least-32-chars-long"
+          BETTER_AUTH_URL: "http://localhost:3000"
 
-      - name: Install Playwright Browsers
+      - name: Install Playwright Browsers (Chromium)
         run: npx playwright install --with-deps chromium
 
-      - name: Run Playwright Tests
-        run: npm run test
+      - name: Run Chromium E2E Test Suite
+        run: npx playwright test --project=chromium
+        env:
+          DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/akiracozer?schema=public"
+          PLAYWRIGHT: "1"

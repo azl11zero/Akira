@@ -14,7 +14,7 @@ export default function CartDrawer() {
         
         {/* Drawer Header */}
         <div className="p-6 border-b-2 border-border-subtle flex items-center justify-between">
-          <h3 className="font-display font-bold text-2xl text-ink">Pattern Cutting Cart</h3>
+          <h3 className="font-display text-2xl text-ink">Pattern Cutting Cart</h3>
           <button
             type="button"
             onClick={closeCart}
@@ -34,7 +34,7 @@ export default function CartDrawer() {
               {cart.map((item) => (
                 <div key={item.id} className="pb-4 border-b-2 border-border-subtle flex items-center justify-between">
                   <div>
-                    <h4 className="font-display font-bold text-base text-ink">{item.title}</h4>
+                    <h4 className="font-display text-base text-ink">{item.title}</h4>
                     <p className="text-sm font-medium text-ink-secondary">{item.format}</p>
                     <div className="font-extrabold text-sm mt-1">
                       ${(item.priceInCents / 100).toFixed(2)}
@@ -55,7 +55,7 @@ export default function CartDrawer() {
 
         {/* Drawer Footer */}
         <div className="p-6 border-t-2 border-border-subtle bg-paper-soft">
-          <div className="flex items-center justify-between font-display font-extrabold text-2xl text-ink mb-6">
+          <div className="flex items-center justify-between font-display text-2xl text-ink mb-6">
             <span>Subtotal</span>
             <span>${(subtotalInCents / 100).toFixed(2)}</span>
           </div>
